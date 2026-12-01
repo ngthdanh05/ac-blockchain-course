@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 
 export type Block = {
   index: number;
@@ -7,7 +8,11 @@ export type Block = {
   current_hash: string;
 };
 
-// ✍️ TODO: Viết hàm tại đây
 export function isValidBlock(block: Block): boolean {
-  return false; // Chỉnh lại logic
+  // Thứ tự ghép và cách serialize phải giống lúc tạo block.
+  const value = block.index + block.timestamp
+    + JSON.stringify(block.transactions) + block.previous_hash;
+  const expectedHash = createHash("sha256").update(value).digest("hex");
+
+  return block.current_hash === expectedHash;
 }
